@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GLAD TIDINGS TELECOMS STORE</title>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+
+<style>
+body{margin:0;font-family:Arial;background:#0b0b0b;color:#fff}
+
+/* HEADER */
+header{
+background:#000;
+padding:15px;
+text-align:center;
+border-bottom:3px solid red
+}
+header h1{color:red;margin:0;font-size:20px}
+
+/* SLIDER */
+.slider{height:180px;overflow:hidden;position:relative;background:#111}
+.slide{
+display:none;
+height:180px;
+text-align:center;
+padding-top:60px;
+font-size:18px;
+background:#1a1a1a
+}
+.active{display:block}
+
+/* NAV */
+nav{
+display:flex;
+justify-content:center;
+gap:8px;
+background:#111;
+padding:10px
+}
+nav button{
+background:red;
+color:#fff;
+border:none;
+padding:8px;
+border-radius:5px
+}
+
+/* CONTAINER */
+.container{padding:15px}
+
+/* PRODUCTS */
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+gap:10px
+}
+.card{
+background:#1a1a1a;
+padding:10px;
+border-radius:10px;
+border:1px solid #333
+}
+.card button{
+background:red;
+color:#fff;
+border:none;
+padding:6px;
+width:100%;
+margin-top:5px
+}
+
+/* CART */
+.cartBox{
+background:#111;
+padding:10px;
+margin:5px 0;
+border-radius:8px
+}
+
+/* INPUT */
+input,select{
+width:100%;
+padding:8px;
+margin:5px 0
+}
+
+/* WHATSAPP */
+.whatsapp{
+position:fixed;
+bottom:15px;
+right:15px;
+background:green;
+padding:15px;
+border-radius:50%;
+font-size:22px
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>GLAD TIDINGS TELECOMS STORE</h1>
+<p>Phones • Solar • CCTV • Electronics</p>
+</header>
+
+<!-- SLIDER -->
+<div class="slider">
+<div class="slide active">Upgrade Your Tech</div>
+<div class="slide">Latest Smartphones</div>
+<div class="slide">Solar Energy Systems</div>
+<div class="slide">CCTV Security Cameras</div>
+<div class="slide">Electronics & Accessories</div>
+</div>
+
+<!-- NAV -->
+<nav>
+<button onclick="show('home')">Store</button>
+<button onclick="show('cart')">Cart</button>
+<button onclick="show('admin')">Admin</button>
+<button onclick="show('qr')">QR</button>
+</nav>
+
+<!-- STORE -->
+<div id="home" class="container">
+<input placeholder="Search products..." onkeyup="search(this.value)">
+<div class="grid" id="products"></div>
+</div>
+
+<!-- CART -->
+<div id="cart" class="container" style="display:none">
+<h2>Your Cart</h2>
+<div id="cartList"></div>
+<h3 id="total"></h3>
+<button onclick="checkout()" style="background:red;color:#fff;padding:10px;width:100%">
+Checkout via WhatsApp
+</button>
+</div>
+
+<!-- ADMIN -->
+<div id="admin" class="container" style="display:none">
+<h2>Admin Login</h2>
+
+<input id="u" placeholder="Username">
+<input id="p" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+
+<div id="panel" style="display:none">
+<h3>Add Product</h3>
+<input id="name" placeholder="Name">
+<input id="price" placeholder="Price">
+<input id="img" placeholder="Image URL">
+
+<select id="cat">
+<option>Phones</option>
+<option>Solar</option>
+<option>CCTV</option>
+<option>Electronics</option>
+</select>
+
+<button onclick="addProduct()">Add Product</button>
+</div>
+</div>
+
+<!-- QR -->
+<div id="qr" class="container" style="display:none">
+<h2>Scan Website</h2>
+<div id="qrcode"></div>
+</div>
+
+<!-- WHATSAPP FLOAT -->
+<div class="whatsapp">
+<a href="https://wa.me/2348069077303" style="color:#fff;text-decoration:none">💬</a>
+</div>
+
+<script>
+
+/* DATABASE */
+let DB = JSON.parse(localStorage.getItem("DB")) || {
+products:[
+{name:"iPhone 14 Pro",price:850000,image:"https://via.placeholder.com/150",category:"Phones"},
+{name:"Solar CCTV Kit",price:180000,image:"https://via.placeholder.com/150",category:"CCTV"}
+],
+cart:[]
+};
+
+function save(){
+localStorage.setItem("DB",JSON.stringify(DB));
+}
+
+/* LOAD PRODUCTS */
+function load(){
+let html="";
+DB.products.forEach((p,i)=>{
+html+=`
+<div class="card">
+<img src="${p.image}" width="100%">
+<h4>${p.name}</h4>
+<p>₦${p.price}</p>
+<button onclick="add(${i})">Add</button>
+</div>`;
+});
+document.getElementById("products").innerHTML=html;
+}
+load();
+
+/* ADD TO CART */
+function add(i){
+DB.cart.push(DB.products[i]);
+save();
+alert("Added to cart");
+}
+
+/* CART */
+function showCart(){
+let total=0;
+let html="";
+
+DB.cart.forEach(c=>{
+html+=`<div class="cartBox">${c.name} - ₦${c.price}</div>`;
+total+=c.price;
+});
+
+document.getElementById("cartList").innerHTML=html;
+document.getElementById("total").innerText="Total: ₦"+total;
+}
+
+/* CHECKOUT */
+function checkout(){
+let msg="GLAD TIDINGS ORDER\n\n";
+DB.cart.forEach(c=>{
+msg+=c.name+" - ₦"+c.price+"\n";
+});
+
+window.open("https://wa.me/2348069077303?text="+encodeURIComponent(msg));
+}
+
+/* ADMIN LOGIN */
+function login(){
+if(u.value==="admin" && p.value==="admin1234"){
+panel.style.display="block";
+alert("Welcome Admin");
+}
+}
+
+/* ADD PRODUCT */
+function addProduct(){
+DB.products.push({
+name:name.value,
+price:price.value,
+image:img.value,
+category:cat.value
+});
+save();
+load();
+}
+
+/* SEARCH */
+function search(q){
+let f=DB.products.filter(p=>p.name.toLowerCase().includes(q.toLowerCase()));
+document.getElementById("products").innerHTML=f.map(p=>`
+<div class="card">
+<img src="${p.image}" width="100%">
+<h4>${p.name}</h4>
+<p>₦${p.price}</p>
+</div>
+`).join("");
+}
+
+/* NAV */
+function show(page){
+home.style.display="none";
+cart.style.display="none";
+admin.style.display="none";
+qr.style.display="none";
+
+document.getElementById(page).style.display="block";
+
+if(page==="cart")showCart();
+if(page==="qr")generateQR();
+}
+
+/* SLIDER */
+let i=0;
+setInterval(()=>{
+let slides=document.querySelectorAll(".slide");
+slides.forEach(s=>s.classList.remove("active"));
+i=(i+1)%slides.length;
+slides[i].classList.add("active");
+},3000);
+
+/* QR CODE */
+function generateQR(){
+document.getElementById("qrcode").innerHTML="";
+QRCode.toCanvas(document.createElement("canvas"), window.location.href, function(err,canvas){
+document.getElementById("qrcode").appendChild(canvas);
+});
+}
+
+</script>
+
+</body>
+</html>
